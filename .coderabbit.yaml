@@ -1,0 +1,100 @@
+# CodeRabbit configuration for cat-dog-hybrid
+# Docs: https://docs.coderabbit.ai/reference/configuration
+
+language: "en-US"
+tone_instructions: >
+  Be constructive and educational. When identifying issues, explain the underlying
+  principle so the developer learns, not just what to fix. Use concrete examples where helpful.
+early_access: false
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  sequence_diagrams: true
+  changed_files_summary: true
+
+  labeling_instructions:
+    - label: "bug"
+      instructions: "Apply when the PR introduces or fixes a defect, including type errors, unhandled rejections, or logic errors."
+    - label: "enhancement"
+      instructions: "Apply when the PR adds a new feature or meaningfully improves existing behaviour."
+    - label: "security"
+      instructions: "Apply when the PR touches authentication, input validation, secrets handling, or has any OWASP concern."
+    - label: "documentation"
+      instructions: "Apply when the PR primarily updates README, comments, or JSDoc."
+    - label: "tests"
+      instructions: "Apply when the PR adds or modifies test files without changing production code."
+    - label: "chore"
+      instructions: "Apply for dependency updates, config changes, or build tooling with no production behaviour change."
+
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/dist/**"
+    - "!**/*.lock"
+    - "!**/coverage/**"
+
+  path_instructions:
+    - path: "src/**/*.ts"
+      instructions: |
+        - Enforce strict TypeScript: no `any`, no `@ts-ignore`, no non-null assertions (`!`) without comment justification.
+        - All async functions must have proper try/catch or propagate errors to Express `next()`.
+        - Validate all external inputs (request body, params, query) using Zod schemas before use.
+        - Check for potential null/undefined dereferences.
+        - Flag hardcoded secrets, API keys, or credentials.
+        - Performance: flag O(n²) loops where O(n) alternatives exist.
+    - path: "tests/**/*.ts"
+      instructions: |
+        - Tests must have descriptive names that read as specifications ("it returns 404 for unknown id").
+        - Each test should assert on a single behaviour — avoid multiple unrelated assertions.
+        - Ensure edge cases are covered: empty inputs, invalid types, boundary values.
+        - Mock only external I/O; avoid mocking internal modules.
+    - path: ".github/workflows/**"
+      instructions: |
+        - Pin third-party actions to a full commit SHA, not a mutable tag.
+        - Secrets must be passed via `${{ secrets.* }}`, never hardcoded.
+        - Validate that test and lint steps run before deploy steps.
+    - path: "src/models/**"
+      instructions: |
+        - Zod schemas should be the single source of truth; do not duplicate validation logic elsewhere.
+        - Exported types should be inferred from Zod schemas with `z.infer<typeof Schema>`.
+
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+      - "develop"
+
+  finishing_touches:
+    docstrings:
+      enabled: true
+    unit_tests:
+      enabled: true
+
+  tools:
+    eslint:
+      enabled: true
+    semgrep:
+      enabled: true
+    shellcheck:
+      enabled: true
+
+chat:
+  auto_reply: true
+  allow_non_org_members: true
+
+knowledge_base:
+  opt_out: false
+  web_search: true
+  learnings:
+    scope: "local"
+  issues:
+    scope: "local"
+  pull_requests:
+    scope: "local"
